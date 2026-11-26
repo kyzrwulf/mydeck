@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>make your own tarot deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e6dbfb; --pink: #ff9ecb; --butter: #ffe66d; --mint: #b6f0d1;
+    --ink: #3a2457; --paper: #fffaf0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg) radial-gradient(circle, rgba(58,36,87,.13) 1.5px, transparent 2px) 0 0 / 22px 22px;
+    color: var(--ink); font-family: Gaegu, "Comic Sans MS", cursive; font-size: 1.35rem; line-height: 1.3;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  }
+  main { max-width: 26rem; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+  h1, h2, .btn, .tag { font-family: Fredoka, Gaegu, sans-serif; }
+  h1 { font-size: 2.3rem; font-weight: 600; line-height: 1.05; margin: .5rem 0; }
+  h2 { font-size: 1.7rem; font-weight: 600; line-height: 1.1; margin: .4rem 0; }
+  p { margin: .5rem 0; }
+  [hidden] { display: none !important; }
+
+  .deco { position: fixed; font-size: 2rem; z-index: 0; pointer-events: none; user-select: none; }
+  .d1 { top: 6%; left: 6%; transform: rotate(-12deg); } .d2 { top: 12%; right: 7%; font-size: 2.6rem; }
+  .d3 { bottom: 10%; left: 8%; font-size: 2.4rem; } .d4 { bottom: 6%; right: 9%; transform: rotate(15deg); }
+
+  .btn {
+    font-size: 1.1rem; font-weight: 500; color: var(--ink); background: var(--pink);
+    border: 3px solid var(--ink); border-radius: 999px; padding: .6rem 1.4rem; cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink); display: inline-block; margin: .35rem .2rem;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.alt { background: var(--butter); } .btn.mint { background: var(--mint); }
+  .btn.small { font-size: .95rem; padding: .35rem .9rem; box-shadow: 3px 3px 0 var(--ink); }
+  .btn[disabled] { opacity: .45; cursor: default; box-shadow: 4px 4px 0 var(--ink); transform: none; }
+  .btn:focus-visible, input:focus-visible { outline: 3px solid #1a6bff; outline-offset: 3px; }
+  input[type=text] {
+    font: inherit; font-size: 1.4rem; text-align: center; color: var(--ink); background: var(--paper);
+    border: 3px solid var(--ink); border-radius: 16px; padding: .5rem 1rem; width: 100%; max-width: 18rem; margin: .5rem 0;
+  }
+  #file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #file-input:focus-visible + label { outline: 3px solid #1a6bff; outline-offset: 3px; }
+
+  .tag { display: inline-block; background: var(--mint); border: 2.5px solid var(--ink); border-radius: 999px; padding: .1rem .9rem; font-size: 1rem; }
+  .prompt { font-size: 1.5rem; }
+  .prompt b { background: linear-gradient(transparent 55%, var(--butter) 55%); font-weight: 700; }
+
+  .frame {
+    width: min(68vw, 15rem); aspect-ratio: 5 / 8; margin: 1rem auto .6rem; position: relative;
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px;
+    box-shadow: 6px 6px 0 var(--ink); transform: rotate(-2deg); display: flex; flex-direction: column;
+  }
+  .frame .inner { flex: 1; border: 2.5px dashed var(--pink); border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #fff3fa; position: relative; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame .empty { font-size: 3rem; opacity: .5; }
+  .frame .cap { font-family: Fredoka, sans-serif; font-size: 1rem; padding-top: 6px; }
+  .frame.tilt2 { transform: rotate(2deg); }
+
+  .bar { height: 14px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); overflow: hidden; margin: .4rem auto; max-width: 16rem; }
+  .bar i { display: block; height: 100%; background: var(--pink); width: 0; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .link { background: none; border: 0; font: inherit; font-size: 1.1rem; color: var(--ink); text-decoration: underline wavy var(--pink); cursor: pointer; margin-top: .6rem; }
+  .msg { color: #b0124f; min-height: 1.3rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: .5rem; margin: 1rem 0; }
+  .grid div { aspect-ratio: 5 / 8; border: 2.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<span class="deco d1" aria-hidden="true">✦</span><span class="deco d2" aria-hidden="true">☾</span>
+<span class="deco d3" aria-hidden="true">♡</span><span class="deco d4" aria-hidden="true">✧</span>
+
+<main>
+  <!-- welcome -->
+  <section id="welcome">
+    <h1>make your own tarot deck ✦</h1>
+    <p>78 cards. one photo for each. all yours.</p>
+    <input type="text" id="deck-name" placeholder="name your deck" maxlength="40" aria-label="Deck name">
+    <div class="row">
+      <button class="btn" id="start-btn">start a new deck</button>
+      <button class="btn alt" id="continue-btn" hidden>keep going</button>
+    </div>
+    <p class="msg" id="welcome-msg"></p>
+  </section>
+
+  <!-- card screen -->
+  <section id="card-screen" hidden>
+    <span class="tag" id="progress"></span>
+    <div class="bar"><i id="bar-fill"></i></div>
+    <h2 id="card-name"></h2>
+    <p class="prompt">select a photo that represents <b id="card-meaning"></b></p>
+    <div class="frame" id="frame">
+      <div class="inner"><span class="empty" id="empty">✦</span><img id="preview" alt="Your chosen photo" hidden></div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <input type="file" id="file-input" accept="image/*">
+    <label for="file-input" class="btn mint" id="upload-label">choose a photo</label>
+    <p class="msg" id="card-msg"></p>
+    <div class="row">
+      <button class="btn small" id="back-btn">back</button>
+      <button class="btn small alt" id="skip-btn">skip</button>
+      <button class="btn small" id="next-btn">next</button>
+    </div>
+    <button class="link" id="done-btn">i’m done for now</button>
+  </section>
+
+  <!-- finish -->
+  <section id="finish" hidden>
+    <h2 id="finish-title"></h2>
+    <p id="finish-sub"></p>
+    <div class="row">
+      <button class="btn" id="draw-btn">draw a card</button>
+      <button class="btn alt" id="more-btn">add more photos</button>
+    </div>
+    <div id="drawn" hidden>
+      <div class="frame tilt2"><div class="inner"><img id="drawn-img" alt="Your drawn card"></div><div class="cap" id="drawn-cap"></div></div>
+      <p id="drawn-meaning"></p>
+    </div>
+    <p class="msg" id="finish-msg"></p>
+    <div class="grid" id="grid"></div>
+    <button class="link" id="restart-btn">start over</button>
+  </section>
+</main>
+
+<script>
+// ---------- the 78 cards (edit the wording however you like) ----------
+const MAJORS = [
+  ["The Fool", "new beginnings and a leap of faith"],
+  ["The Magician", "using what you have to make things happen"],
+  ["The High Priestess", "intuition and quiet inner knowing"],
+  ["The Empress", "nurturing, abundance and comfort"],
+  ["The Emperor", "structure and steady authority"],
+  ["The Hierophant", "tradition and learning from others"],
+  ["The Lovers", "love, choices and what you value"],
+  ["The Chariot", "determination and moving forward"],
+  ["Strength", "gentle courage and patience"],
+  ["The Hermit", "stepping back to find your own light"],
+  ["Wheel of Fortune", "change, luck and cycles turning"],
+  ["Justice", "fairness, truth and cause and effect"],
+  ["The Hanged Man", "pausing and seeing things differently"],
+  ["Death", "endings that make room for change"],
+  ["Temperance", "balance and slow healing"],
+  ["The Devil", "temptation and what holds you back"],
+  ["The Tower", "sudden upheaval and shake-ups"],
+  ["The Star", "hope and renewal"],
+  ["The Moon", "dreams, illusions and the unknown"],
+  ["The Sun", "joy, warmth and success"],
+  ["Judgement", "awakening and answering a calling"],
+  ["The World", "completion and wholeness"]
+];
+const SUITS = [["Wands", "passion and drive"], ["Cups", "feelings and love"], ["Swords", "thoughts and truth"], ["Pentacles", "money, work and home"]];
+const RANKS = [
+  ["Ace", t => `a fresh start in ${t}`], ["Two", t => `a choice or a balance in ${t}`],
+  ["Three", t => `growth and teamwork in ${t}`], ["Four", t => `stability, or getting stuck, in ${t}`],
+  ["Five", t => `conflict or loss in ${t}`], ["Six", t => `ease and healing in ${t}`],
+  ["Seven", t => `a test or a pause in ${t}`], ["Eight", t => `movement and effort in ${t}`],
+  ["Nine", t => `almost there in ${t}`], ["Ten", t => `a full cycle in ${t}`],
+  ["Page", t => `a curious beginner in ${t}`], ["Knight", t => `chasing something in ${t}`],
+  ["Queen", t => `mastering ${t} with warmth`], ["King", t => `leading with ${t}`]
+];
+const CARDS = [...MAJORS.map(([name, meaning]) => ({ name, meaning }))];
+for (const [s, t] of SUITS) for (const [r, f] of RANKS) CARDS.push({ name: `${r} of ${s}`, meaning: f(t) });
+
+// ---------- saving in the browser (IndexedDB, with in-memory backup) ----------
+const mem = new Map();
+const dbp = new Promise((res, rej) => {
+  try {
+    const r = indexedDB.open("tarot-deck", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  } catch (e) { rej(e); }
+});
+const tx = (mode, fn) => dbp.then(db => new Promise((res, rej) => {
+  const t = db.transaction("kv", mode), q = fn(t.objectStore("kv"));
+  t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+})).catch(() => null);
+const save = (k, v) => { mem.set(k, v); return tx("readwrite", s => s.put(v, k)); };
+const clearAll = () => { mem.clear(); return tx("readwrite", s => s.clear()); };
+async function loadAll() {
+  const keys = await tx("readonly", s => s.getAllKeys());
+  if (!keys) return;
+  for (const k of keys) mem.set(k, await tx("readonly", s => s.get(k)));
+}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const urls = {};
+const urlOf = i => {
+  const b = mem.get("img-" + i);
+  if (!b) return null;
+  return urls[i] && urls[i].blob === b ? urls[i].url : (urls[i] = { blob: b, url: URL.createObjectURL(b) }).url;
+};
+const photoCount = () => CARDS.filter((_, i) => mem.has("img-" + i)).length;
+const show = id => { for (const s of ["welcome", "card-screen", "finish"]) $(s).hidden = s !== id; window.scrollTo(0, 0); };
+let cur = 0;
+
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 900 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.85);
+    };
+    im.onerror = () => rej(); im.src = u;
+  });
+}
+
+// ---------- card screen ----------
+function render() {
+  const c = CARDS[cur], u = urlOf(cur);
+  $("progress").textContent = `card ${cur + 1} of ${CARDS.length}`;
+  $("bar-fill").style.width = ((cur + 1) / CARDS.length * 100) + "%";
+  $("card-name").textContent = c.name;
+  $("card-meaning").textContent = c.meaning;
+  $("cap").textContent = c.name;
+  $("preview").hidden = !u; $("empty").hidden = !!u;
+  if (u) $("preview").src = u;
+  $("upload-label").textContent = u ? "change photo" : "choose a photo";
+  $("card-msg").textContent = "";
+  $("back-btn").disabled = cur === 0;
+  $("next-btn").disabled = !u;
+  $("next-btn").textContent = cur === CARDS.length - 1 ? "finish" : "next";
+  save("pos", cur);
+}
+const go = d => { cur += d; if (cur >= CARDS.length) return finish(); if (cur < 0) cur = 0; render(); };
+
+$("file-input").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { await save("img-" + cur, await shrink(f)); render(); }
+  catch { $("card-msg").textContent = "that photo wouldn’t load. try a jpg or png!"; }
+});
+$("next-btn").onclick = () => go(1);
+$("skip-btn").onclick = () => go(1);
+$("back-btn").onclick = () => go(-1);
+$("done-btn").onclick = finish;
+
+// ---------- finish screen ----------
+function finish() {
+  const name = mem.get("name") || "your deck", n = photoCount();
+  $("finish-title").textContent = n === CARDS.length ? `${name} is ready ✦` : name;
+  $("finish-sub").textContent = `${n} of ${CARDS.length} cards have photos`;
+  $("drawn").hidden = true; $("finish-msg").textContent = "";
+  $("grid").innerHTML = "";
+  CARDS.forEach((c, i) => {
+    const u = urlOf(i); if (!u) return;
+    const d = document.createElement("div"), im = new Image();
+    im.src = u; im.alt = c.name; d.appendChild(im); $("grid").appendChild(d);
+  });
+  show("finish");
+}
+$("draw-btn").onclick = () => {
+  const have = CARDS.map((_, i) => i).filter(i => mem.has("img-" + i));
+  if (!have.length) { $("finish-msg").textContent = "add at least one photo first!"; return; }
+  const i = have[Math.floor(Math.random() * have.length)];
+  $("drawn-img").src = urlOf(i); $("drawn-cap").textContent = CARDS[i].name;
+  $("drawn-meaning").textContent = CARDS[i].meaning; $("drawn").hidden = false;
+};
+$("more-btn").onclick = () => {
+  const next = CARDS.findIndex((_, i) => !mem.has("img-" + i));
+  cur = next === -1 ? 0 : next; render(); show("card-screen");
+};
+$("restart-btn").onclick = async () => {
+  if (!confirm("delete this deck and start over?")) return;
+  await clearAll(); Object.keys(urls).forEach(k => URL.revokeObjectURL(urls[k].url));
+  location.reload();
+};
+
+// ---------- welcome ----------
+$("start-btn").onclick = async () => {
+  const name = $("deck-name").value.trim();
+  if (!name) { $("welcome-msg").textContent = "give your deck a name first ♡"; return; }
+  if (mem.has("name") && !confirm("this will replace your saved deck. continue?")) return;
+  await clearAll(); await save("name", name); cur = 0; render(); show("card-screen");
+};
+$("continue-btn").onclick = () => { cur = mem.get("pos") || 0; render(); show("card-screen"); };
+
+(async () => {
+  await loadAll();
+  if (mem.has("name")) { $("deck-name").value = mem.get("name"); $("continue-btn").hidden = false; }
+})();
+</script>
+</body>
+</html>
